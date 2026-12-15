@@ -300,7 +300,7 @@ def build(lang="en"):
 
     page = TEMPLATE
     for k, v in {
-        "LANG": lang, "TITLE": esc(c["meta"]["title"]), "DESC": esc(c["meta"]["description"]), "NAV": nav,
+        "LANG": lang, "OG": og_meta(lang), "TITLE": esc(c["meta"]["title"]), "DESC": esc(c["meta"]["description"]), "NAV": nav,
         "KICKER": esc(c["hero"]["kicker"]), "FIRST": esc(intro["first_name"]), "LAST": esc(intro["last_name"]),
         "AKA": esc(c["hero"]["aka"]), "HEADLINE": esc(intro["headline"]), "HERO_LINKS": hero_links, "STATS": stats_html,
         "H_ABOUT": head("about", 1), "ABOUT": about, "H_STORY": head("story", 2), "STORY": "".join(story),
@@ -327,6 +327,17 @@ def build(lang="en"):
     out.parent.mkdir(exist_ok=True)
     out.write_text(page, encoding="utf-8")
     print(f"wrote {out.relative_to(ROOT)}: {len(page) // 1024} KB, {len(items)} archive items, {len(projects)} projects")
+
+
+def og_meta(lang):
+    """Social card per language (tools/og/og_cards.py renders assets/og-<lang>.jpg). Rule of 15/12/2026."""
+    loc, alt = ("en_US", "zh_CN") if lang == "en" else ("zh_CN", "en_US")
+    img = f"https://fabio.pietrosanti.it/assets/og-{lang}.jpg"
+    al = "Fabio Pietrosanti — naif · 石风翱"
+    return (f'<meta property="og:image" content="{img}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            f'<meta property="og:image:alt" content="{al}">\n<meta property="og:locale" content="{loc}">\n<meta property="og:locale:alternate" content="{alt}">\n'
+            f'<meta property="og:site_name" content="fabio.pietrosanti.it">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:site" content="@fpietrosanti">\n'
+            f'<meta name="twitter:image" content="{img}">\n<meta name="twitter:image:alt" content="{al}">')
 
 
 TEMPLATE = (Path(__file__).resolve().parent / "site_template.html").read_text(encoding="utf-8")
